@@ -1,0 +1,39 @@
+
+<a href="#" appDarkMode><i class="fa fa-moon-o" aria-hidden="true"></i> Dark Mode</a>
+<br>
+<br>
+<h3 *ngIf="SelectedCat">Category: {{SelectedCat}}</h3>
+<br>
+<br>\
+<table class="table">
+  <thead>
+    <tr>
+      <th scope="col">ID</th>
+      <th scope="col">Name</th>
+      <th scope="col">Image</th>
+        <th scope="col">Description</th>
+      <th scope="col">Price</th>
+      <th scope="col">Quantity</th>
+      <th scope="col">Order</th>
+    </tr>
+  </thead>
+  <tbody>
+   
+   @for(p of filteratedList; track p.id) {
+    <tr>
+      <th scope="row">{{p.id}}</th>
+      <td>{{p.title}}</td>
+      <td><img src="{{p.thumbnail}}" alt="{{p.title}}" width="50" appCustomDir="1.7"></td>
+      <td>{{p.description|firstThree}}</td>
+      <td>{{p.price}}</td>
+      <td [ngStyle]="{ 'background-color !important': p.stock == 0 ? 'red' : p.stock > 5 ? 'white' : 'yellow !important' }">{{p.stock}}</td>
+      <td><input [disabled]="p.quantity===0" type="number" name="" id="" #inp min="1" [max]="p.quantity">
+        <button [disabled]="p.quantity===0" class="btn btn-dark" (click)="buyProduct(inp,p)">Buy</button>
+        </td>
+    </tr>
+   }
+   @empty{
+      <h1>List Not Available</h1>
+    }
+  </tbody>
+</table>

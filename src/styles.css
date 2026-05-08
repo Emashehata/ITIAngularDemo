@@ -1,1 +1,27 @@
 /* You can add global styles to this file, and also import other style files */
+
+:root {
+  --bg-color: #ffffff;
+  --text-color: #000000;
+  transition: background-color 1s, color 1s;
+}
+
+html.dark {
+  --bg-color: #1a1a1a;
+  --text-color: #ffffff;
+    transition: background-color 1s, color 1s;
+
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+   transition: background-color 1s, color 1s;
+}
+
+table,td,th,tr {
+ background-color: var(--bg-color) !important;
+  color: var(--text-color) !important;
+   transition: background-color 1s, color 1s;
+
+}

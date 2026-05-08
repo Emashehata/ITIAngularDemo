@@ -1,0 +1,35 @@
+<div class="container">
+  <h2>Products Parent (Filter & Total)</h2>
+
+  <div class="controls">
+    <label for="cat">Category:</label>
+    <select id="cat" class="form-select" [(ngModel)]="selectedCat" (change)="onFilterChange()">
+      <option *ngFor="let c of categoriesList" [value]="c.name">{{c.name}}</option>
+    </select>
+
+    <p>Total Price: {{ totalPrice | currency }}</p>
+
+    <app-dynamic-button 
+      [title]="'Reset Total'"
+      [color]="'#c0392b'"
+      [width]="'120px'"
+      [height]="'36px'"
+      (action)="onResetTotal()">
+    </app-dynamic-button>
+  </div>
+
+  <hr />
+
+  <app-products 
+    #productsComp
+    (categoriesReady)="onCategoriesReady($event)"
+    (totalChanged)="onTotalChanged($event)">
+  </app-products>
+
+  <div style="margin-top:16px">
+    <ng-template #projected>
+      <p>This is projected content that ContentChild can read.</p>
+    </ng-template>
+    <ng-container *ngTemplateOutlet="projected"></ng-container>
+  </div>
+</div>
