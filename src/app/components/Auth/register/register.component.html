@@ -1,0 +1,205 @@
+<div class="container py-5">
+
+  <div class="row justify-content-center">
+
+    <div class="col-lg-7">
+
+      <div class="card shadow-lg border-0 rounded-4 p-4">
+
+        <!-- HEADER -->
+        <h2 class="text-center mb-4 fw-bold text-primary">
+          <i class="fa fa-user-plus me-2"></i>
+          Create Account
+        </h2>
+
+        <!-- DEBUG (optional keep same logic) -->
+        <div class="small text-muted mb-3">
+          <pre>{{ userRegister.value | json }}</pre>
+        </div>
+
+        <form [formGroup]="userRegister">
+
+          <!-- NAME -->
+          <div class="mb-3 form-floating">
+            <input type="text"
+                   class="form-control"
+                   id="name"
+                   placeholder="Enter User Name"
+                   formControlName="name">
+            <label for="name">User Name</label>
+          </div>
+
+          <div class="mb-3"
+               [hidden]="name?.valid || name?.untouched">
+
+            @if (name?.errors?.['required']) {
+              <p class="text-danger small mb-1">
+                Name is required
+              </p>
+            }
+
+            @if (name?.errors?.['pattern']) {
+              <p class="text-danger small mb-1">
+                Name should be at least 3 letters
+              </p>
+            }
+
+          </div>
+
+          <!-- ADDRESS -->
+          <div formGroupName="address" class="p-3 border rounded-3 mb-3 bg-light">
+
+            <h6 class="mb-3 text-secondary">
+              <i class="fa fa-map-marker me-1"></i>
+              Address
+            </h6>
+
+            <div class="form-floating mb-3">
+              <input type="text"
+                     class="form-control"
+                     placeholder="City"
+                     formControlName="city">
+              <label>User City</label>
+            </div>
+
+            <div class="form-floating">
+              <input type="text"
+                     class="form-control"
+                     placeholder="Street"
+                     formControlName="street">
+              <label>User Street</label>
+            </div>
+
+          </div>
+
+          <!-- PASSWORD -->
+          <div class="form-floating mb-3">
+            <input type="text"
+                   class="form-control"
+                   placeholder="Password"
+                   formControlName="password">
+            <label>User Password</label>
+          </div>
+
+          <!-- CONFIRM PASSWORD -->
+          <div class="form-floating mb-2">
+            <input type="text"
+                   class="form-control"
+                   placeholder="Confirm Password"
+                   formControlName="confirmedPassword">
+            <label>Confirm Password</label>
+          </div>
+
+          <div class="mb-3"
+               [hidden]="
+                 password?.untouched &&
+                 confirmedPassword?.untouched &&
+                 (!userRegister?.errors?.['unMatchedPass'] || confirmedPassword?.valid)
+               ">
+
+            @if (confirmedPassword?.errors?.['required']) {
+              <p class="text-danger small mb-1">
+                Confirmed password is required
+              </p>
+            }
+
+            @if (userRegister?.errors?.['unMatchedPass']) {
+              <p class="text-danger small mb-1">
+                Passwords do not match
+              </p>
+            }
+
+          </div>
+
+          <!-- REFERRAL -->
+          <div class="mb-3">
+
+            <label class="form-label fw-bold">How did you hear about us?</label>
+
+            <div class="btn-group w-100" role="group">
+
+              <input type="radio"
+                     class="btn-check"
+                     id="social"
+                     formControlName="referral"
+                     value="social"
+                     (change)="updateReferral()">
+
+              <label class="btn btn-outline-primary" for="social">
+                Social Media
+              </label>
+
+              <input type="radio"
+                     class="btn-check"
+                     id="friends"
+                     formControlName="referral"
+                     value="friends"
+                     (change)="updateReferral()">
+
+              <label class="btn btn-outline-primary" for="friends">
+                Friends
+              </label>
+
+              <input type="radio"
+                     class="btn-check"
+                     id="other"
+                     formControlName="referral"
+                     value="other"
+                     (change)="updateReferral()">
+
+              <label class="btn btn-outline-primary" for="other">
+                Others
+              </label>
+
+            </div>
+
+          </div>
+
+          <!-- OTHER REFERRAL -->
+          @if(referral?.value === 'other') {
+
+            <div class="form-floating mb-3">
+              <input type="text"
+                     class="form-control"
+                     placeholder="Enter Referral"
+                     formControlName="referralother">
+              <label>Others</label>
+            </div>
+
+          }
+
+          <!-- SUBMIT -->
+          <button class="btn btn-dark w-100 py-2 mt-3"
+                  [disabled]="userRegister.invalid">
+
+            <i class="fa fa-check me-2"></i>
+            Submit
+
+          </button>
+          <!-- GO TO LOGIN -->
+<div class="text-center mt-3">
+
+  <p class="mb-2 text-muted">
+    Already have an account?
+  </p>
+
+  <button class="btn btn-outline-primary w-100"
+          type="button"
+          routerLink="/login">
+
+    <i class="fa fa-sign-in me-2"></i>
+    Go to Login
+
+  </button>
+
+</div>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

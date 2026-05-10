@@ -1,5 +1,6 @@
 import {
   Directive,
+  HostBinding,
   HostListener,
   Inject,
   PLATFORM_ID,
@@ -20,6 +21,9 @@ export class DarkMode {
   private isDark = false;
 
   private isBrowser: boolean;
+
+  @HostBinding('class.dark-active')
+  darkClass = false;
 
   constructor(
     @Inject(DOCUMENT) private document: Document,
@@ -58,6 +62,8 @@ export class DarkMode {
     if (!this.isBrowser) return;
 
     const htmlElement = this.document.documentElement;
+
+    this.darkClass = this.isDark;
 
     if (this.isDark) {
 

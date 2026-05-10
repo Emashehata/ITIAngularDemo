@@ -1,88 +1,156 @@
-<a href="#" appDarkMode>
-  <i class="fa fa-moon-o" aria-hidden="true"></i> Dark Mode
-</a>
+<div class="products-container container py-4">
 
-<br><br>
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
 
-@if(SelectedCat){
-  <h3>Category: {{SelectedCat}}</h3>
-}
+    <h3 class="fw-bold">
+      <i class="fa fa-shopping-bag me-2 text-primary"></i>
+      Products
+    </h3>
 
-<br><br>
+    <button class="btn btn-primary px-4 shadow-sm"
+            (click)="openAddForm()">
 
-<div class="row g-4">
+      <i class="fa fa-plus me-2"></i>
+      Add Product
 
-  @for(p of filteratedList; track p.id){
+    </button>
 
-    <div class="col-md-4 col-lg-3">
+  </div>
 
-      <div class="card h-100 shadow">
+  <!-- LOADING -->
+  <div *ngIf="isLoading" class="text-center my-5">
+    <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
+  </div>
 
-        <img
-          [src]="p.thumbnail"
-          [alt]="p.title"
-          class="card-img-top p-3"
-          height="220"
-          appCustomDir="1.7"
-        >
+  <!-- PRODUCTS -->
+  <div class="row g-4" *ngIf="!isLoading">
 
+    <div class="col-md-4 col-lg-3"
+         *ngFor="let p of filteratedList">
+
+      <div class="card product-card h-100 shadow-sm border-0"
+           customDir darkMode>
+
+        <!-- IMAGE -->
+        <img [src]="p.thumbnail"
+             class="card-img-top p-3 product-img"
+             alt="{{p.title}}">
+
+        <!-- BODY -->
         <div class="card-body d-flex flex-column">
 
-          <h5 class="card-title">
+          <h5 class="fw-bold">
             {{p.title}}
           </h5>
 
-          <p class="card-text">
-            {{p.description | firstThree}}
+          <p class="text-muted mb-1">
+            <i class="fa fa-tag me-1"></i>
+            {{p.category}}
           </p>
 
-          <h6>
-            Price: {{p.price}} $
-          </h6>
+          <p>
+            <i class="fa fa-money me-1 text-success"></i>
+            Price: {{p.price | currency}}
+          </p>
 
-          <p
-            class="p-2 text-center rounded"
-            [ngStyle]="{
-              'background-color':
-                p.stock == 0 ? 'red' :
-                p.stock <= 5 ? 'yellow' :
-                'lightgreen'
-            }"
-          >
+          <p>
+            <i class="fa fa-cubes me-1 text-info"></i>
             Stock: {{p.stock}}
           </p>
 
-          <div class="mt-auto">
+          <p>
+            <i class="fa fa-star text-warning me-1"></i>
+            Rating: {{p.rating}}
+          </p>
 
-            <input
-              [disabled]="p.quantity===0"
-              type="number"
-              class="form-control mb-2"
-              #inp
-              min="1"
-              [max]="p.quantity"
-            >
+          <!-- BUY -->
+          <div class="input-group mb-3">
 
-            <button
-              [disabled]="p.quantity===0"
-              class="btn btn-dark w-100"
-              (click)="buyProduct(inp,p)"
-            >
+            <input type="number"
+                   class="form-control"
+                   #qtyInput
+                   min="0"
+                   [max]="p.stock"
+                   placeholder="Qty">
+
+            <button class="btn btn-success"
+                    (click)="buyProduct(qtyInput, p)">
+
+              <i class="fa fa-cart-plus me-1"></i>
               Buy
+
+            </button>
+
+          </div>
+
+          <!-- ACTIONS -->
+          <div class="d-flex gap-2 mt-auto">
+
+            <button class="btn btn-outline-warning w-100 btn-sm"
+                    (click)="openEditForm(p)">
+
+              <i class="fa fa-edit"></i>
+
+            </button>
+
+            <button class="btn btn-outline-danger w-100 btn-sm"
+                    (click)="openDeleteModal(p)">
+
+              <i class="fa fa-trash"></i>
+
             </button>
 
           </div>
 
         </div>
-
       </div>
+    </div>
+  </div>
+
+  <!-- EMPTY -->
+  <div *ngIf="!isLoading && filteratedList.length === 0"
+       class="alert alert-info text-center mt-4">
+
+    <i class="fa fa-info-circle me-2"></i>
+    No products found.
+
+  </div>
+
+  <div *ngIf="selectedProduct"
+     class="modal-overlay">
+
+  <div class="modal-box">
+
+    <h5 class="mb-3">
+      <i class="fa fa-exclamation-triangle text-danger me-2"></i>
+      Confirm Delete
+    </h5>
+
+    <p>
+      Delete <b>{{selectedProduct.title}}</b> ?
+    </p>
+
+    <div class="d-flex gap-2 mt-4">
+
+      <button class="btn btn-secondary w-50"
+              (click)="cancelDelete()">
+
+        <i class="fa fa-times me-1"></i>
+        Cancel
+
+      </button>
+
+      <button class="btn btn-danger w-50"
+              (click)="confirmDelete()">
+
+        <i class="fa fa-trash me-1"></i>
+        Delete
+
+      </button>
 
     </div>
 
-  }
-
-  @empty{
-    <h1>List Not Available</h1>
-  }
+  </div>
 
 </div>

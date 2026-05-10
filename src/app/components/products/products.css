@@ -1,0 +1,63 @@
+ /* CARD BASE */
+.product-card {
+  border-radius: 15px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+/* HOVER EFFECT */
+.product-card img:hover {
+  transform: scale(1.1);
+  /* box-shadow: 0 15px 30px rgba(61, 60, 60, 0.2); */
+  z-index: 2;
+}
+
+.product-card img{
+  transition: all 0.3s ease;
+}
+
+
+/* BACKDROP */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100%;
+
+  background: rgba(0,0,0,0.6);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 9999;
+}
+
+/* MODAL BOX */
+.modal-box {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+
+  width: 350px;
+  max-width: 90%;
+
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+
+  animation: pop 0.2s ease-in-out;
+}
+
+/* ANIMATION */
+@keyframes pop {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

@@ -1,53 +1,55 @@
-import { Component, ViewChild, ContentChild, AfterViewInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { Products } from '../products/products';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { DynamicButton } from '../dynamic-button/dynamic-button';
 import { Icategory } from '../../shared/interfaces/icategory';
+import { ProductService } from '../../core/services/product/product.service';
 
 @Component({
   selector: 'app-products-parent',
-  imports: [Products, FormsModule, CommonModule, DynamicButton],
+  imports: [Products, FormsModule, CommonModule],
   templateUrl: './products-parent.html',
   styleUrl: './products-parent.css',
 })
 export class ProductsParent {
-  public totalPrice: number = 0;
-  public selectedCat: string = '';
-  public categoriesList: Icategory[] = [];
+  categoriesList: Icategory[] = [];
+  selectedCat: string = '';
+  totalPrice: number = 0;
 
-  @ViewChild(Products) productsComp!: Products;
-  @ContentChild('projected') projectedContent: any;
+  constructor(private productService: ProductService) {}
 
+  // =====================
+  // CATEGORIES FROM CHILD
+  // =====================
   onCategoriesReady(categories: Icategory[]) {
     this.categoriesList = categories;
+
     if (categories.length > 0) {
       this.selectedCat = categories[0].name;
-      setTimeout(() => {
-        if (this.productsComp) {
-          this.productsComp.SelectedCat = this.selectedCat;
-          this.productsComp.prdFilteration();
-        }
-      });
+      this.productService.selectedCat = this.selectedCat;
     }
   }
 
+  // =====================
+  // FILTER CHANGE
+  // =====================
   onFilterChange() {
-    if (this.productsComp) {
-      this.productsComp.SelectedCat = this.selectedCat;
-      this.productsComp.prdFilteration();
-    }
+    this.productService.selectedCat = this.selectedCat;
   }
 
-  onResetTotal() {
-    this.totalPrice = 0;
-    if (this.productsComp) {
-      this.productsComp.TotalPrice = 0;
-      this.productsComp.totalChanged.emit(0);
-    }
-  }
-
+  // =====================
+  // TOTAL PRICE FROM CHILD
+  // =====================
   onTotalChanged(price: number) {
     this.totalPrice = price;
+    this.productService.totalPrice = price;
+  }
+
+  // =====================
+  // RESET TOTAL
+  // =====================
+  onResetTotal() {
+    this.totalPrice = 0;
+    this.productService.totalPrice = 0;
   }
 }

@@ -1,0 +1,36 @@
+<nav class="navbar navbar-expand-lg custom-navbar shadow">
+  <div class="container">
+    <a class="navbar-brand fw-bold logo" routerLink=""> Eman Store </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarNav"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="products"> Home </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="gallery"> Gallery </a>
+        </li>
+
+        <!-- Dark Mode Button -->
+
+        <li class="nav-item ms-3">
+          <button class="dark-btn" appDarkMode>
+            <i class="fa fa-moon-o moon-icon"></i>
+
+            <i class="fa fa-sun-o sun-icon"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

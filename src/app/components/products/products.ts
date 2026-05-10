@@ -1,92 +1,196 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Iproduct } from '../../shared/interfaces/iproduct';
-import { CommonModule, NgClass, NgStyle } from '@angular/common';
-import { FirstThreePipe } from '../../shared/pipes/first-three-pipe';
+import { CommonModule, NgClass, NgStyle, CurrencyPipe } from '@angular/common';
 import { CustomDir } from '../../shared/directives/custom-dir';
-import { DarkMode } from '../../shared//directives/dark-mode';
+import { DarkMode } from '../../shared/directives/dark-mode';
 import { FormsModule } from '@angular/forms';
 import { Icategory } from '../../shared/interfaces/icategory';
+import { ProductService } from '../../core/services/product/product.service';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-products',
-  imports: [CommonModule, FirstThreePipe, CustomDir, DarkMode, NgClass, NgStyle, FormsModule],
+  imports: [CommonModule, CustomDir, DarkMode, FormsModule],
   templateUrl: './products.html',
   styleUrls: ['./products.css']
 })
 export class Products {
-  public products: Iproduct[] = [];
-  public TotalPrice: number = 0;
-  public filteratedList: Iproduct[] = [];
-  public catList: Icategory[] = [];
+    @Output() categoriesReady = new EventEmitter<Icategory[]>();
+  @Output() totalChanged = new EventEmitter<number>();
 
-  @Input() public SelectedCat: string = '';
-  @Output() public totalChanged: EventEmitter<number> = new EventEmitter<number>();
-  @Output() public dataLoaded: EventEmitter<void> = new EventEmitter<void>();
-  @Output() public categoriesReady: EventEmitter<Icategory[]> = new EventEmitter<Icategory[]>();
+  products: Iproduct[] = [];
+  filteratedList: Iproduct[] = [];
+  selectedProduct: Iproduct | null = null;
+  isLoading: boolean = true;
 
-  static async fetchProducts() {
-    try {
-      const response = await fetch('https://dummyjson.com/products');
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      const data = await response.json();
-      console.log("products array: ");
-      console.log(data.products);
-      return data.products;
-    } catch (error) {
-      console.error("Fetch error:", error);
-    }
-  }
+  constructor(
+    private productService: ProductService,
+    private router: Router
+  ) {
+    this.init();
 
-  constructor() {
-    this.TotalPrice = 0;
-    this.SelectedCat = "";
-    this.filteratedList = [];
-    this.catList = [];
-
-    Products.fetchProducts().then((data) => {
-      if (data) {
-        this.products = data;
-        this.filteratedList = [...this.products];
-        console.log("filterste array after fetch: ");
-        console.log(this.filteratedList);
-
-        this.catList = this.products
-          .map(p => p.category)
-          .filter((value, index, self) => self.indexOf(value) === index)
-          .map(c => ({ id: this.products.findIndex(p => p.category === c) + 1, name: c }));
-
-        console.log("catList array after fetch: ");
-        console.log(this.catList);
-
-        this.categoriesReady.emit(this.catList);
-        this.dataLoaded.emit();
-      } else {
-        console.error("No data received from fetchProducts");
-      }
+    // Reload data when navigating to this component
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      this.refreshData();
     });
   }
 
-  buyProduct(inp: any, p: Iproduct) {
-    if (inp.value <= p.stock) {
-      this.TotalPrice += inp.value * p.price;
-      p.stock -= inp.value;
-      inp.value = 0;
-      this.totalChanged.emit(this.TotalPrice);
+  // =====================
+  // REFRESH DATA
+  // =====================
+  async refreshData() {
+    this.isLoading = true;
+
+    // Get fresh data from service
+    this.products = this.productService.getLocalProducts();
+
+    // If no products locally, fetch from API
+    if (this.products.length === 0) {
+      const data = await this.productService.getProducts();
+      this.products = data;
+    }
+
+    this.filteratedList = [...this.products];
+
+    // Update categories
+    const uniqueCategories = [...new Set(this.products.map(p => p.category))];
+    const categoryObjects: Icategory[] = uniqueCategories.map((name, index) => ({
+      id: index + 1,
+      name: name
+    }));
+    this.categoriesReady.emit(categoryObjects);
+
+    this.applyFilter();
+    this.isLoading = false;
+  }
+
+  // =====================
+  // INIT DATA
+  // =====================
+  async init() {
+    this.isLoading = true;
+
+    // Fetch products from API
+    const data = await this.productService.getProducts();
+    this.products = data;
+    this.filteratedList = data;
+
+    // Extract unique categories from products
+    const uniqueCategories = [...new Set(this.products.map(p => p.category))];
+    const categoryObjects: Icategory[] = uniqueCategories.map((name, index) => ({
+      id: index + 1,
+      name: name
+    }));
+    this.categoriesReady.emit(categoryObjects);
+
+    // Emit current total price
+    this.totalChanged.emit(this.productService.totalPrice);
+
+    this.isLoading = false;
+  }
+
+  // =====================
+  // FILTER INPUT
+  // =====================
+  private _selectedCat: string = '';
+
+  @Input()
+  set SelectedCat(value: string) {
+    this._selectedCat = value;
+    this.applyFilter();
+  }
+
+  get SelectedCat() {
+    return this._selectedCat;
+  }
+
+  // =====================
+  // APPLY FILTER
+  // =====================
+  applyFilter() {
+    if (!this.products.length) return;
+
+    if (!this._selectedCat) {
+      this.filteratedList = [...this.products];
     } else {
-      alert("Not enough stock available");
+      this.filteratedList = this.products.filter(
+        p => p.category === this._selectedCat
+      );
     }
   }
 
-  prdFilteration() {
-    if (!this.SelectedCat) {
-      this.filteratedList = [...this.products];
-    } else {
-      this.filteratedList = this.products.filter((prd) => prd.category === this.SelectedCat);
+  // =====================
+  // ADD
+  // =====================
+  openAddForm() {
+    this.router.navigate(['/add']);
+  }
+
+  // =====================
+  // EDIT
+  // =====================
+  openEditForm(p: Iproduct) {
+    this.router.navigate(['/edit', p.id]);
+  }
+
+  // =====================
+  // DELETE
+  // =====================
+  openDeleteModal(p: Iproduct) {
+    this.selectedProduct = p;
+  }
+
+  confirmDelete() {
+    if (!this.selectedProduct) return;
+
+    this.productService.deleteProduct(this.selectedProduct.id);
+    this.syncData();
+    this.selectedProduct = null;
+  }
+
+  cancelDelete() {
+    this.selectedProduct = null;
+  }
+
+  // =====================
+  // SYNC WITH SERVICE
+  // =====================
+  syncData() {
+    this.products = this.productService.getLocalProducts();
+    this.applyFilter();
+  }
+
+  // =====================
+  // BUY PRODUCT
+  // =====================
+  buyProduct(inp: any, p: Iproduct) {
+    const qty = Number(inp.value);
+
+    if (qty <= 0) {
+      alert('Please enter a valid quantity greater than 0');
+      return;
     }
-    console.log("filterste array after filteration: ");
-    console.log(this.filteratedList);
-    console.log("SelectedCat: " + this.SelectedCat);
+
+    if (qty <= p.stock) {
+      const totalToAdd = qty * p.price;
+      const newTotal = this.productService.totalPrice + totalToAdd;
+
+      this.productService.totalPrice = newTotal;
+      p.stock -= qty;
+
+      // Emit the new total to parent
+      this.totalChanged.emit(newTotal);
+
+      // Reset input
+      inp.value = 0;
+
+      // Show success message
+      alert(`Successfully purchased ${qty} ${p.title}(s)! Total: ${totalToAdd} EUR`);
+    } else {
+      alert(`Only ${p.stock} items available in stock!`);
+    }
   }
 }

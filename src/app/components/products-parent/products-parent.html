@@ -1,35 +1,40 @@
 <div class="container">
-  <h2>Products Parent (Filter & Total)</h2>
 
-  <div class="controls">
-    <label for="cat">Category:</label>
-    <select id="cat" class="form-select" [(ngModel)]="selectedCat" (change)="onFilterChange()">
-      <option *ngFor="let c of categoriesList" [value]="c.name">{{c.name}}</option>
-    </select>
+  <h2>Products Dashboard</h2>
 
-    <p>Total Price: {{ totalPrice | currency }}</p>
+  <!-- CATEGORY FILTER -->
+  <label>Category:</label>
 
-    <app-dynamic-button 
-      [title]="'Reset Total'"
-      [color]="'#c0392b'"
-      [width]="'120px'"
-      [height]="'36px'"
-      (action)="onResetTotal()">
-    </app-dynamic-button>
-  </div>
+  <select class="form-select"
+          [(ngModel)]="selectedCat"
+          (change)="onFilterChange()">
 
-  <hr />
+    <option *ngFor="let c of categoriesList" [value]="c.name">
+      {{c.name}}
+    </option>
 
-  <app-products 
-    #productsComp
+  </select>
+
+  <br>
+
+  <!-- TOTAL PRICE -->
+  <p>
+    Total Price:
+    <b>{{totalPrice | currency}}</b>
+  </p>
+
+  <button class="btn btn-danger"
+          (click)="onResetTotal()">
+    Reset Total
+  </button>
+
+  <hr>
+
+  <!-- CHILD COMPONENT -->
+  <app-products
+    [SelectedCat]="selectedCat"
     (categoriesReady)="onCategoriesReady($event)"
     (totalChanged)="onTotalChanged($event)">
   </app-products>
 
-  <div style="margin-top:16px">
-    <ng-template #projected>
-      <p>This is projected content that ContentChild can read.</p>
-    </ng-template>
-    <ng-container *ngTemplateOutlet="projected"></ng-container>
-  </div>
 </div>
