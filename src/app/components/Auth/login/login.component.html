@@ -1,9 +1,6 @@
 <div class="container py-5">
-
   <div class="row justify-content-center">
-
     <div class="col-lg-5">
-
       <div class="card shadow-lg border-0 rounded-4 p-4">
 
         <!-- HEADER -->
@@ -17,75 +14,68 @@
 
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
 
-          <!-- EMAIL -->
+          <!-- NAME -->
           <div class="mb-3 form-floating">
-
-            <input type="email"
+            <input type="text"
                    class="form-control"
-                   formControlName="email"
-                   placeholder="Email">
-
-            <label>Email</label>
-
+                   id="name"
+                   formControlName="name"
+                   placeholder="User Name">
+            <label for="name">User Name</label>
           </div>
 
           <small class="text-danger d-block mb-2"
-                 *ngIf="email?.invalid && email?.touched">
-            Valid email is required
+                 *ngIf="name?.invalid && name?.touched">
+            <i class="fa fa-exclamation-circle me-1"></i>
+            Valid name is required (at least 3 letters)
           </small>
 
           <!-- PASSWORD -->
           <div class="mb-3 form-floating">
-
             <input type="password"
                    class="form-control"
+                   id="password"
                    formControlName="password"
                    placeholder="Password">
-
-            <label>Password</label>
-
+            <label for="password">Password</label>
           </div>
 
           <small class="text-danger d-block mb-2"
                  *ngIf="password?.invalid && password?.touched">
-
+            <i class="fa fa-exclamation-circle me-1"></i>
             Password is required (min 6 characters)
-
           </small>
 
-          <!-- SUBMIT -->
-          <button class="btn btn-primary w-100 py-2 mt-3"
-                  [disabled]="loginForm.invalid">
+          <!-- LOGIN ERROR -->
+          @if (errorMessage) {
+            <div class="alert alert-danger py-2 mt-2">
+              <i class="fa fa-exclamation-circle me-1"></i>
+              {{ errorMessage }}
+            </div>
+          }
 
+          <!-- SUBMIT -->
+          <button type="submit"
+                  class="btn btn-primary w-100 py-2 mt-3"
+                  [disabled]="loginForm.invalid">
             <i class="fa fa-check me-2"></i>
             Login
-
           </button>
 
         </form>
 
         <!-- GO TO REGISTER -->
         <div class="text-center mt-3">
-
-          <p class="text-muted mb-2">
-            Don’t have an account?
-          </p>
-
+          <p class="text-muted mb-2">Don't have an account?</p>
           <button class="btn btn-outline-dark w-100"
                   type="button"
                   routerLink="/register">
-
             <i class="fa fa-user-plus me-2"></i>
             Create Account
-
           </button>
-
         </div>
 
       </div>
-
     </div>
-
   </div>
-
 </div>

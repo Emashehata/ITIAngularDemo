@@ -1,13 +1,12 @@
- import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, computed } from '@angular/core';
 import { Iproduct } from '../../shared/interfaces/iproduct';
-import { CommonModule, NgClass, NgStyle, CurrencyPipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { CustomDir } from '../../shared/directives/custom-dir';
 import { DarkMode } from '../../shared/directives/dark-mode';
 import { FormsModule } from '@angular/forms';
 import { Icategory } from '../../shared/interfaces/icategory';
 import { ProductService } from '../../core/services/product/product.service';
-import { NavigationEnd, Router } from '@angular/router';
-import { filter } from 'rxjs';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-products',
@@ -16,157 +15,99 @@ import { filter } from 'rxjs';
   styleUrls: ['./products.css']
 })
 export class Products {
-    @Output() categoriesReady = new EventEmitter<Icategory[]>();
-  @Output() totalChanged = new EventEmitter<number>();
 
-  products: Iproduct[] = [];
-  filteratedList: Iproduct[] = [];
+  @Output() categoriesReady = new EventEmitter<Icategory[]>();
+  @Output() totalChanged    = new EventEmitter<number>();
+
+  // ── Services ────────────────────────────────────────────────────────────
+  private productService = inject(ProductService);
+  private router         = inject(Router);
+
+  // ── Read signals from service directly ──────────────────────────────────
+  products      = this.productService.products;
+  isLoading     = this.productService.isLoading;
+  errorMessage  = this.productService.errorMessage;
+  totalPrice    = this.productService.totalPrice;
+
   selectedProduct: Iproduct | null = null;
-  isLoading: boolean = true;
 
-  constructor(
-    private productService: ProductService,
-    private router: Router
-  ) {
+  // ── Computed: filtered list based on selectedCat signal ─────────────────
+  filteratedList = this.productService.filteredProducts;
+
+  // ── Computed: unique categories ──────────────────────────────────────────
+  categoryObjects = computed<Icategory[]>(() =>
+    this.productService.categories().map((name, index) => ({
+      id: index + 1,
+      name,
+    }))
+  );
+
+  // =====================
+  // INIT
+  // =====================
+  constructor() {
     this.init();
-
-    // Reload data when navigating to this component
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe(() => {
-      this.refreshData();
-    });
   }
 
-  // =====================
-  // REFRESH DATA
-  // =====================
-  async refreshData() {
-    this.isLoading = true;
+  async init(): Promise<void> {
+    await this.productService.getProducts();
 
-    // Get fresh data from service
-    this.products = this.productService.getLocalProducts();
-
-    // If no products locally, fetch from API
-    if (this.products.length === 0) {
-      const data = await this.productService.getProducts();
-      this.products = data;
-    }
-
-    this.filteratedList = [...this.products];
-
-    // Update categories
-    const uniqueCategories = [...new Set(this.products.map(p => p.category))];
-    const categoryObjects: Icategory[] = uniqueCategories.map((name, index) => ({
-      id: index + 1,
-      name: name
-    }));
-    this.categoriesReady.emit(categoryObjects);
-
-    this.applyFilter();
-    this.isLoading = false;
-  }
-
-  // =====================
-  // INIT DATA
-  // =====================
-  async init() {
-    this.isLoading = true;
-
-    // Fetch products from API
-    const data = await this.productService.getProducts();
-    this.products = data;
-    this.filteratedList = data;
-
-    // Extract unique categories from products
-    const uniqueCategories = [...new Set(this.products.map(p => p.category))];
-    const categoryObjects: Icategory[] = uniqueCategories.map((name, index) => ({
-      id: index + 1,
-      name: name
-    }));
-    this.categoriesReady.emit(categoryObjects);
+    // Emit categories to parent after load
+    this.categoriesReady.emit(this.categoryObjects());
 
     // Emit current total price
-    this.totalChanged.emit(this.productService.totalPrice);
-
-    this.isLoading = false;
+    this.totalChanged.emit(this.productService.totalPrice());
   }
 
   // =====================
   // FILTER INPUT
   // =====================
-  private _selectedCat: string = '';
-
   @Input()
   set SelectedCat(value: string) {
-    this._selectedCat = value;
-    this.applyFilter();
+    this.productService.selectedCat.set(value); // update signal in service
   }
 
-  get SelectedCat() {
-    return this._selectedCat;
-  }
-
-  // =====================
-  // APPLY FILTER
-  // =====================
-  applyFilter() {
-    if (!this.products.length) return;
-
-    if (!this._selectedCat) {
-      this.filteratedList = [...this.products];
-    } else {
-      this.filteratedList = this.products.filter(
-        p => p.category === this._selectedCat
-      );
-    }
+  get SelectedCat(): string {
+    return this.productService.selectedCat();
   }
 
   // =====================
   // ADD
   // =====================
-  openAddForm() {
+  openAddForm(): void {
     this.router.navigate(['/add']);
   }
 
   // =====================
   // EDIT
   // =====================
-  openEditForm(p: Iproduct) {
+  openEditForm(p: Iproduct): void {
     this.router.navigate(['/edit', p.id]);
   }
 
   // =====================
   // DELETE
   // =====================
-  openDeleteModal(p: Iproduct) {
+  openDeleteModal(p: Iproduct): void {
     this.selectedProduct = p;
   }
 
-  confirmDelete() {
+  confirmDelete(): void {
     if (!this.selectedProduct) return;
 
     this.productService.deleteProduct(this.selectedProduct.id);
-    this.syncData();
     this.selectedProduct = null;
+    // No need to sync — signal updates automatically
   }
 
-  cancelDelete() {
+  cancelDelete(): void {
     this.selectedProduct = null;
-  }
-
-  // =====================
-  // SYNC WITH SERVICE
-  // =====================
-  syncData() {
-    this.products = this.productService.getLocalProducts();
-    this.applyFilter();
   }
 
   // =====================
   // BUY PRODUCT
   // =====================
-  buyProduct(inp: any, p: Iproduct) {
+  buyProduct(inp: any, p: Iproduct): void {
     const qty = Number(inp.value);
 
     if (qty <= 0) {
@@ -176,18 +117,18 @@ export class Products {
 
     if (qty <= p.stock) {
       const totalToAdd = qty * p.price;
-      const newTotal = this.productService.totalPrice + totalToAdd;
+      const newTotal   = this.productService.totalPrice() + totalToAdd;
 
-      this.productService.totalPrice = newTotal;
-      p.stock -= qty;
+      // ✅ update signal
+      this.productService.totalPrice.set(newTotal);
 
-      // Emit the new total to parent
+      // update stock via service
+      this.productService.updateProduct({ ...p, stock: p.stock - qty });
+
+      // Emit new total to parent
       this.totalChanged.emit(newTotal);
 
-      // Reset input
       inp.value = 0;
-
-      // Show success message
       alert(`Successfully purchased ${qty} ${p.title}(s)! Total: ${totalToAdd} EUR`);
     } else {
       alert(`Only ${p.stock} items available in stock!`);

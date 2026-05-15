@@ -1,42 +1,52 @@
-import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
-import { JsonPipe } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { AuthService } from '../../../core/services/auth/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterModule, JsonPipe],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
 
-  loginForm: FormGroup;
+  loginForm!: FormGroup;
+  errorMessage: string = '';
 
-  constructor(private fb: FormBuilder) {
+  constructor(private authService: AuthService) {}
 
-    this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]]
+  ngOnInit(): void {
+    this.loginForm = new FormGroup({
+      name: new FormControl('', [
+        Validators.required,
+        Validators.pattern(/^[a-zA-Z]{3,}/),
+      ]),
+      password: new FormControl('', [
+        Validators.required,
+        Validators.minLength(6),
+      ]),
     });
-
   }
 
-  get email() {
-    return this.loginForm.get('email');
-  }
+  get name()     { return this.loginForm.get('name'); }
+  get password() { return this.loginForm.get('password'); }
 
-  get password() {
-    return this.loginForm.get('password');
-  }
+  onSubmit(): void {
+    if (this.loginForm.invalid) return;
 
-  onSubmit() {
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      return;
+    const { name, password } = this.loginForm.value;
+    const result = this.authService.login(name, password);
+
+    if (!result.success) {
+      this.errorMessage = result.message;
+      this.loginForm.reset();
     }
-
-    console.log(this.loginForm.value);
   }
 }

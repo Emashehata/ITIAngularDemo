@@ -1,40 +1,69 @@
-<div class="container">
+<!-- products.html -->
 
-  <h2>Products Dashboard</h2>
+<!-- Category Filter -->
+<select (change)="onFilterChange($event.target.value)">
+  <option value="">All Categories</option>
 
-  <!-- CATEGORY FILTER -->
-  <label>Category:</label>
-
-  <select class="form-select"
-          [(ngModel)]="selectedCat"
-          (change)="onFilterChange()">
-
-    <option *ngFor="let c of categoriesList" [value]="c.name">
-      {{c.name}}
+  @for (cat of categoriesList; track cat.id) {
+    <option [value]="cat.name">
+      {{ cat.name }}
     </option>
+  }
+</select>
 
-  </select>
+<!-- Total Price -->
+<p>Total: {{ totalPrice() | currency }}</p>
 
-  <br>
+<!-- Reset Button -->
+<button (click)="onResetTotal()">
+  Reset Total
+</button>
 
-  <!-- TOTAL PRICE -->
-  <p>
-    Total Price:
-    <b>{{totalPrice | currency}}</b>
-  </p>
+<!-- Products List -->
+<div class="row">
 
-  <button class="btn btn-danger"
-          (click)="onResetTotal()">
-    Reset Total
-  </button>
+  @for (p of filteratedList(); track p.id) {
 
-  <hr>
+    <div class="col-md-3 mb-3">
 
-  <!-- CHILD COMPONENT -->
-  <app-products
-    [SelectedCat]="selectedCat"
-    (categoriesReady)="onCategoriesReady($event)"
-    (totalChanged)="onTotalChanged($event)">
-  </app-products>
+      <div class="card h-100">
+
+        <img
+          [src]="p.image"
+          class="card-img-top"
+          height="200"
+        />
+
+        <div class="card-body">
+
+          <h5>{{ p.name }}</h5>
+
+          <p>{{ p.price | currency }}</p>
+
+          <p>{{ p.quantity }}</p>
+
+          @if (p.quantity > 0) {
+
+            <button
+              class="btn btn-primary"
+              (click)="buy(p.price)">
+              Buy
+            </button>
+
+          } @else {
+
+            <small class="text-danger">
+              Out Of Stock
+            </small>
+
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
 
 </div>

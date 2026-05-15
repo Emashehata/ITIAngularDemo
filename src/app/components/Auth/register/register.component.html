@@ -1,9 +1,6 @@
 <div class="container py-5">
-
   <div class="row justify-content-center">
-
     <div class="col-lg-7">
-
       <div class="card shadow-lg border-0 rounded-4 p-4">
 
         <!-- HEADER -->
@@ -12,12 +9,12 @@
           Create Account
         </h2>
 
-        <!-- DEBUG (optional keep same logic) -->
+        <!-- DEBUG -->
         <div class="small text-muted mb-3">
           <pre>{{ userRegister.value | json }}</pre>
         </div>
 
-        <form [formGroup]="userRegister">
+        <form [formGroup]="userRegister" (ngSubmit)="onSubmit()">
 
           <!-- NAME -->
           <div class="mb-3 form-floating">
@@ -29,26 +26,24 @@
             <label for="name">User Name</label>
           </div>
 
-          <div class="mb-3"
-               [hidden]="name?.valid || name?.untouched">
-
+          <!-- NAME ERRORS -->
+          <div class="mb-3" [hidden]="name?.valid || name?.pristine">
             @if (name?.errors?.['required']) {
               <p class="text-danger small mb-1">
+                <i class="fa fa-exclamation-circle me-1"></i>
                 Name is required
               </p>
             }
-
             @if (name?.errors?.['pattern']) {
               <p class="text-danger small mb-1">
+                <i class="fa fa-exclamation-circle me-1"></i>
                 Name should be at least 3 letters
               </p>
             }
-
           </div>
 
           <!-- ADDRESS -->
           <div formGroupName="address" class="p-3 border rounded-3 mb-3 bg-light">
-
             <h6 class="mb-3 text-secondary">
               <i class="fa fa-map-marker me-1"></i>
               Address
@@ -57,63 +52,96 @@
             <div class="form-floating mb-3">
               <input type="text"
                      class="form-control"
+                     id="city"
                      placeholder="City"
                      formControlName="city">
-              <label>User City</label>
+              <label for="city">User City</label>
+            </div>
+
+            <!-- CITY ERRORS -->
+            <div class="mb-3"
+                 [hidden]="userRegister.get('address.city')?.valid || userRegister.get('address.city')?.pristine">
+              <p class="text-danger small mb-1">
+                <i class="fa fa-exclamation-circle me-1"></i>
+                City is required
+              </p>
             </div>
 
             <div class="form-floating">
               <input type="text"
                      class="form-control"
+                     id="street"
                      placeholder="Street"
                      formControlName="street">
-              <label>User Street</label>
+              <label for="street">User Street</label>
+            </div>
+
+            <!-- STREET ERRORS -->
+            <div class="mt-2"
+                 [hidden]="userRegister.get('address.street')?.valid || userRegister.get('address.street')?.pristine">
+              <p class="text-danger small mb-1">
+                <i class="fa fa-exclamation-circle me-1"></i>
+                Street is required
+              </p>
             </div>
 
           </div>
 
           <!-- PASSWORD -->
           <div class="form-floating mb-3">
-            <input type="text"
+            <input type="password"
                    class="form-control"
+                   id="password"
                    placeholder="Password"
                    formControlName="password">
-            <label>User Password</label>
+            <label for="password">User Password</label>
+          </div>
+
+          <!-- PASSWORD ERRORS -->
+          <div class="mb-3" [hidden]="password?.valid || password?.pristine">
+            @if (password?.errors?.['required']) {
+              <p class="text-danger small mb-1">
+                <i class="fa fa-exclamation-circle me-1"></i>
+                Password is required
+              </p>
+            }
+            @if (password?.errors?.['minlength']) {
+              <p class="text-danger small mb-1">
+                <i class="fa fa-exclamation-circle me-1"></i>
+                Password must be at least 6 characters
+              </p>
+            }
           </div>
 
           <!-- CONFIRM PASSWORD -->
           <div class="form-floating mb-2">
-            <input type="text"
+            <input type="password"
                    class="form-control"
+                   id="confirmedPassword"
                    placeholder="Confirm Password"
                    formControlName="confirmedPassword">
-            <label>Confirm Password</label>
+            <label for="confirmedPassword">Confirm Password</label>
           </div>
 
+          <!-- CONFIRM PASSWORD ERRORS -->
           <div class="mb-3"
-               [hidden]="
-                 password?.untouched &&
-                 confirmedPassword?.untouched &&
-                 (!userRegister?.errors?.['unMatchedPass'] || confirmedPassword?.valid)
-               ">
-
+               [hidden]="confirmedPassword?.pristine && password?.pristine">
             @if (confirmedPassword?.errors?.['required']) {
               <p class="text-danger small mb-1">
+                <i class="fa fa-exclamation-circle me-1"></i>
                 Confirmed password is required
               </p>
             }
-
-            @if (userRegister?.errors?.['unMatchedPass']) {
+            @if (userRegister?.errors?.['unMatchedPass'] && confirmedPassword?.dirty) {
               <p class="text-danger small mb-1">
+                <i class="fa fa-exclamation-circle me-1"></i>
                 Passwords do not match
               </p>
             }
-
           </div>
 
           <!-- REFERRAL -->
           <div class="mb-3">
-
             <label class="form-label fw-bold">How did you hear about us?</label>
 
             <div class="btn-group w-100" role="group">
@@ -124,8 +152,8 @@
                      formControlName="referral"
                      value="social"
                      (change)="updateReferral()">
-
               <label class="btn btn-outline-primary" for="social">
+                <i class="fa fa-share-alt me-1"></i>
                 Social Media
               </label>
 
@@ -135,8 +163,8 @@
                      formControlName="referral"
                      value="friends"
                      (change)="updateReferral()">
-
               <label class="btn btn-outline-primary" for="friends">
+                <i class="fa fa-users me-1"></i>
                 Friends
               </label>
 
@@ -146,60 +174,47 @@
                      formControlName="referral"
                      value="other"
                      (change)="updateReferral()">
-
               <label class="btn btn-outline-primary" for="other">
+                <i class="fa fa-ellipsis-h me-1"></i>
                 Others
               </label>
 
             </div>
-
           </div>
 
           <!-- OTHER REFERRAL -->
-          @if(referral?.value === 'other') {
-
+          @if (referral?.value === 'other') {
             <div class="form-floating mb-3">
               <input type="text"
                      class="form-control"
+                     id="referralother"
                      placeholder="Enter Referral"
                      formControlName="referralother">
-              <label>Others</label>
+              <label for="referralother">Please specify</label>
             </div>
-
           }
 
           <!-- SUBMIT -->
-          <button class="btn btn-dark w-100 py-2 mt-3"
+          <button type="submit"
+                  class="btn btn-dark w-100 py-2 mt-3"
                   [disabled]="userRegister.invalid">
-
             <i class="fa fa-check me-2"></i>
             Submit
-
           </button>
+
           <!-- GO TO LOGIN -->
-<div class="text-center mt-3">
-
-  <p class="mb-2 text-muted">
-    Already have an account?
-  </p>
-
-  <button class="btn btn-outline-primary w-100"
-          type="button"
-          routerLink="/login">
-
-    <i class="fa fa-sign-in me-2"></i>
-    Go to Login
-
-  </button>
-
-</div>
+          <div class="text-center mt-3">
+            <p class="mb-2 text-muted">Already have an account?</p>
+            <button class="btn btn-outline-primary w-100"
+                    type="button"
+                    routerLink="/login">
+              <i class="fa fa-sign-in me-2"></i>
+              Go to Login
+            </button>
+          </div>
 
         </form>
-
       </div>
-
     </div>
-
   </div>
-
 </div>
